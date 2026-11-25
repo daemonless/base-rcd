@@ -5,7 +5,9 @@ ARG BASE_VERSION=15-pkg
 # stays in the foreground (rcd is the container's process), no rc.conf
 # read when rc(8) isn't installed, and the control socket is created once
 # (eeb2967 makes it twice; in a container that leaks an inotify fd whose
-# event is never read, and rcd spins at 100% CPU).
+# event is never read, and rcd spins at 100% CPU), and orphans rcd adopts
+# as the reaper are reaped on SIGCHLD (SIG_IGN doesn't auto-reap a reaper's
+# children; tail(1)'s casper helpers were left as zombies).
 # It builds in-tree, so fetch just the parts of the src tree it needs.
 FROM ghcr.io/daemonless/base-core:${BASE_VERSION} AS rcd-builder
 

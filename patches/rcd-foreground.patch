@@ -28,7 +28,7 @@ index 81f420f..f977d20 100644
  		return (-1);
 
 diff --git a/sbin/rcd/lib/rcd.c b/sbin/rcd/lib/rcd.c
-index b45e529..42cd3fb 100644
+index b45e529..327dde4 100644
 --- a/sbin/rcd/lib/rcd.c
 +++ b/sbin/rcd/lib/rcd.c
 @@ -654,9 +654,17 @@ finish_boot(struct rcd_ctx *ctx)
@@ -51,7 +51,26 @@ index b45e529..42cd3fb 100644
 
  	if (ctx->ctx_config.cfg_quiet_boot) {
  		log_init(ctx->ctx_config.cfg_log_level);
-@@ -1209,6 +1217,19 @@ rcd_main_loop(struct rcd_ctx *ctx)
+@@ -1132,7 +1140,7 @@ int
+ rcd_main_loop(struct rcd_ctx *ctx)
+ {
+ 	struct kevent events[64];
+-	struct kevent sigkev[6];
++	struct kevent sigkev[7];
+ 	int nevents, i;
+
+ 	/* Register signal handlers via kqueue */
+@@ -1142,7 +1150,8 @@ rcd_main_loop(struct rcd_ctx *ctx)
+ 	EV_SET(&sigkev[3], SIGALRM, EVFILT_SIGNAL, EV_ADD, 0, 0, NULL);
+ 	EV_SET(&sigkev[4], SIGUSR1, EVFILT_SIGNAL, EV_ADD, 0, 0, NULL);
+ 	EV_SET(&sigkev[5], SIGUSR2, EVFILT_SIGNAL, EV_ADD, 0, 0, NULL);
+-	if (kevent(ctx->ctx_kq, sigkev, 6, NULL, 0, NULL) < 0)
++	EV_SET(&sigkev[6], SIGCHLD, EVFILT_SIGNAL, EV_ADD, 0, 0, NULL);
++	if (kevent(ctx->ctx_kq, sigkev, 7, NULL, 0, NULL) < 0)
+ 		log_warn("kevent signal registration: %s",
+ 		    strerror(errno));
+
+@@ -1209,6 +1218,19 @@ rcd_main_loop(struct rcd_ctx *ctx)
  						log_handle_pipe_event(u, (int)kev->ident);
  					else
  						handle_sockact_event(ctx, kev);
@@ -71,6 +90,27 @@ index b45e529..42cd3fb 100644
  				}
  				break;
  			case EVFILT_TIMER:
+@@ -1226,6 +1248,20 @@ rcd_main_loop(struct rcd_ctx *ctx)
+ 				handle_timer_event(ctx, kev);
+ 				break;
+ 			case EVFILT_SIGNAL:
++				/*
++				 * A reaper's children are not auto-reaped
++				 * by SIGCHLD = SIG_IGN: the kernel reparents
++				 * them to the reaper, which is us.  Collect
++				 * the orphans we adopted (a daemon's short-
++				 * lived helpers, e.g. tail(1)'s casper
++				 * zygotes).  wait(-1) skips pdfork(2)ed
++				 * children, so units keep their pdwait.
++				 */
++				if (kev->ident == SIGCHLD) {
++					while (waitpid(-1, NULL, WNOHANG) > 0)
++						;
++					break;
++				}
+ 				if (kev->ident == SIGTERM ||
+ 				    kev->ident == SIGINT) {
+ 					if (ctx->ctx_config.cfg_precious_machine) {
 diff --git a/sbin/rcd/rcd/main.c b/sbin/rcd/rcd/main.c
 index 55d6b6c..9e5776c 100644
 --- a/sbin/rcd/rcd/main.c
