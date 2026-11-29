@@ -1,11 +1,11 @@
 {
-  "generated": "2026-11-28T09:19:51Z",
+  "generated": "2026-11-29T20:01:08Z",
   "image": "base-rcd",
   "tags": {
     "15.1-amd64": {
       "app_version": "15.1",
       "arch": "amd64",
-      "generated": "2026-11-28T09:18:58Z",
+      "generated": "2026-11-29T19:59:51Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -249,6 +249,13 @@
           },
           {
             "licenses": [
+              "BSD2CLAUSE"
+            ],
+            "name": "dsu",
+            "version": "0.1.1"
+          },
+          {
+            "licenses": [
               "MIT"
             ],
             "name": "jq",
@@ -267,6 +274,13 @@
             ],
             "name": "pkg",
             "version": "2.9.2"
+          },
+          {
+            "licenses": [
+              "BSD2CLAUSE"
+            ],
+            "name": "pkg-slim",
+            "version": "0.1.1"
           }
         ],
         "go": [],
@@ -280,7 +294,7 @@
       "source": "upstream",
       "summary": {
         "dotnet": 0,
-        "freebsd": 37,
+        "freebsd": 39,
         "go": 0,
         "java": 0,
         "node": 0,
@@ -288,13 +302,13 @@
         "python": 0,
         "ruby": 0,
         "rust": 0,
-        "total": 37
+        "total": 39
       }
     },
     "15.1-latest-amd64": {
       "app_version": "15.1",
       "arch": "amd64",
-      "generated": "2026-11-28T09:18:53Z",
+      "generated": "2026-11-29T19:59:39Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -538,6 +552,13 @@
           },
           {
             "licenses": [
+              "BSD2CLAUSE"
+            ],
+            "name": "dsu",
+            "version": "0.1.1"
+          },
+          {
+            "licenses": [
               "MIT"
             ],
             "name": "jq",
@@ -556,6 +577,13 @@
             ],
             "name": "pkg",
             "version": "2.9.3"
+          },
+          {
+            "licenses": [
+              "BSD2CLAUSE"
+            ],
+            "name": "pkg-slim",
+            "version": "0.1.1"
           }
         ],
         "go": [],
@@ -569,7 +597,7 @@
       "source": "upstream",
       "summary": {
         "dotnet": 0,
-        "freebsd": 37,
+        "freebsd": 39,
         "go": 0,
         "java": 0,
         "node": 0,
@@ -577,13 +605,13 @@
         "python": 0,
         "ruby": 0,
         "rust": 0,
-        "total": 37
+        "total": 39
       }
     },
     "15.2.rc1-amd64": {
       "app_version": "15.2.rc1.20261127045722",
       "arch": "amd64",
-      "generated": "2026-11-28T09:19:04Z",
+      "generated": "2026-11-29T20:00:25Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -817,6 +845,13 @@
             ],
             "name": "ca_root_nss",
             "version": "3.134"
+          },
+          {
+            "licenses": [
+              "BSD2CLAUSE"
+            ],
+            "name": "dsu",
+            "version": "0.1.1"
           },
           {
             "licenses": [
@@ -838,6 +873,13 @@
             ],
             "name": "pkg",
             "version": "2.9.2"
+          },
+          {
+            "licenses": [
+              "BSD2CLAUSE"
+            ],
+            "name": "pkg-slim",
+            "version": "0.1.1"
           }
         ],
         "go": [],
@@ -851,7 +893,7 @@
       "source": "upstream",
       "summary": {
         "dotnet": 0,
-        "freebsd": 36,
+        "freebsd": 38,
         "go": 0,
         "java": 0,
         "node": 0,
@@ -859,13 +901,13 @@
         "python": 0,
         "ruby": 0,
         "rust": 0,
-        "total": 36
+        "total": 38
       }
     },
     "15.2.rc1-latest-amd64": {
       "app_version": "15.2.rc1.20261127045722",
       "arch": "amd64",
-      "generated": "2026-11-28T09:19:13Z",
+      "generated": "2026-11-29T19:59:31Z",
       "packages": {
         "dotnet": [],
         "freebsd": [
@@ -1102,6 +1144,13 @@
           },
           {
             "licenses": [
+              "BSD2CLAUSE"
+            ],
+            "name": "dsu",
+            "version": "0.1.1"
+          },
+          {
+            "licenses": [
               "MIT"
             ],
             "name": "jq",
@@ -1120,6 +1169,13 @@
             ],
             "name": "pkg",
             "version": "2.9.3"
+          },
+          {
+            "licenses": [
+              "BSD2CLAUSE"
+            ],
+            "name": "pkg-slim",
+            "version": "0.1.1"
           }
         ],
         "go": [],
@@ -1133,7 +1189,7 @@
       "source": "upstream",
       "summary": {
         "dotnet": 0,
-        "freebsd": 36,
+        "freebsd": 38,
         "go": 0,
         "java": 0,
         "node": 0,
@@ -1141,7 +1197,7 @@
         "python": 0,
         "ruby": 0,
         "rust": 0,
-        "total": 36
+        "total": 38
       }
     }
   }
