@@ -5,6 +5,7 @@
 # --------------------------------------------------------------------------
 
 ARG BASE_VERSION=15-pkg
+ARG DSU_VERSION=0.1.1
 
 # Builder: rcd(8), Baptiste Daroussin's service manager, from his branch
 # (not in any FreeBSD release yet) at a pinned commit, plus our patch: -F
@@ -48,8 +49,8 @@ RUN pkg update && pkg install -y \
 # kernels) and fails outright under podman --user; dsu does neither.
 FROM ghcr.io/daemonless/base-core:${BASE_VERSION} AS dsu-builder
 
-ARG DSU_VERSION=0.1.0
-ARG DSU_SHA256="03b81a8d73f43a0cf9bc8e99b81278d0cb34028ede1932f91d3a9d0d334298de"
+ARG DSU_VERSION
+ARG DSU_SHA256="96885ab9da553fc33cdfebbe5cfeb6fa7d2eed213fce5e7d76f00e6821dddbbc"
 
 RUN pkg update && pkg install -y \
         FreeBSD-clang FreeBSD-clibs-dev FreeBSD-toolchain FreeBSD-bmake && \
@@ -58,11 +59,12 @@ RUN pkg update && pkg install -y \
         "https://github.com/daemonless/dsu/archive/refs/tags/v${DSU_VERSION}.tar.gz" && \
     sha256 -q -c "${DSU_SHA256}" /tmp/dsu.tar.gz && \
     mkdir /tmp/dsu && tar -xf /tmp/dsu.tar.gz -C /tmp/dsu --strip-components=1 && \
-    make -C /tmp/dsu dsu && strip /tmp/dsu/dsu
+    sh /tmp/dsu/pkg/build.sh /tmp
 
 # Production image
 FROM ghcr.io/daemonless/base-core:${BASE_VERSION}
 
+ARG DSU_VERSION
 ARG PACKAGES=""
 ARG VERSION=""
 ARG FREEBSD_ARCH=amd64
@@ -86,7 +88,9 @@ RUN pkg delete -y FreeBSD-rc && \
 COPY root/ /
 
 COPY --from=rcd-builder /tmp/rcd/rcd /tmp/rcd/rcd-exec /tmp/rcd/rcctl /sbin/
-COPY --from=dsu-builder /tmp/dsu/dsu /usr/local/bin/dsu
+COPY --from=dsu-builder /tmp/dsu-*.pkg /tmp/
+RUN pkg add "/tmp/dsu-${DSU_VERSION}.pkg" && \
+    rm -f /tmp/dsu-*.pkg
 
 RUN mkdir -p /daemonless/init.d \
     /run \
