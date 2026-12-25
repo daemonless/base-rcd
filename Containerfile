@@ -23,10 +23,10 @@ ARG RCD_COMMIT="eeb2967f7e723dd0c1691429df5f2e3e1cd156e1"
 
 COPY patches/rcd-foreground.patch /tmp/rcd-foreground.patch
 
-RUN pkg update && pkg install -y \
+RUN pkg update && pkg upgrade -y && pkg install -y \
         FreeBSD-clang FreeBSD-clibs-dev FreeBSD-toolchain FreeBSD-bmake \
         FreeBSD-runtime-dev FreeBSD-audit-dev git-lite && \
-    pkg clean -ay && rm -rf /var/cache/pkg/* /var/db/pkg/repos/* && \
+    pkg clean -ay && rm -rf /var/cache/pkg/* /var/db/pkg/repos/* /var/db/pkg/repo-*.sqlite && \
     mkdir /tmp/src && cd /tmp/src && \
     git init -q && git remote add origin "${RCD_REPO}" && \
     git sparse-checkout set --no-cone /sbin/rcd/ /sbin/Makefile.inc /share/mk/ \
@@ -52,9 +52,9 @@ FROM ghcr.io/daemonless/base-core:${BASE_VERSION} AS dsu-builder
 ARG DSU_VERSION
 ARG DSU_SHA256="96885ab9da553fc33cdfebbe5cfeb6fa7d2eed213fce5e7d76f00e6821dddbbc"
 
-RUN pkg update && pkg install -y \
+RUN pkg update && pkg upgrade -y && pkg install -y \
         FreeBSD-clang FreeBSD-clibs-dev FreeBSD-toolchain FreeBSD-bmake && \
-    pkg clean -ay && rm -rf /var/cache/pkg/* /var/db/pkg/repos/* && \
+    pkg clean -ay && rm -rf /var/cache/pkg/* /var/db/pkg/repos/* /var/db/pkg/repo-*.sqlite && \
     fetch -qo /tmp/dsu.tar.gz \
         "https://github.com/daemonless/dsu/archive/refs/tags/v${DSU_VERSION}.tar.gz" && \
     sha256 -q -c "${DSU_SHA256}" /tmp/dsu.tar.gz && \
@@ -82,15 +82,18 @@ LABEL org.opencontainers.image.title="FreeBSD Base (rcd)" \
 
 # No rc(8): rcd would otherwise run every rc.d script without an rcvar at
 # each start (18 in a jail, some failing). Units live in rcd.d only.
-RUN pkg delete -y FreeBSD-rc && \
-    pkg clean -ay && rm -rf /var/cache/pkg/* /var/db/pkg/repos/*
-
 COPY root/ /
 
 COPY --from=rcd-builder /tmp/rcd/rcd /tmp/rcd/rcd-exec /tmp/rcd/rcctl /sbin/
 COPY --from=dsu-builder /tmp/dsu-*.pkg /tmp/
-RUN pkg add "/tmp/dsu-${DSU_VERSION}.pkg" && \
-    rm -f /tmp/dsu-*.pkg
+RUN pkg delete -y FreeBSD-rc && \
+    pkg update && \
+    pkg upgrade -y && \
+    pkg add "/tmp/dsu-${DSU_VERSION}.pkg" && \
+    rm -f /tmp/dsu-*.pkg && \
+    pkg clean -ay && \
+    rm -rf /var/cache/pkg/* /var/db/pkg/repos/* /var/db/pkg/repo-*.sqlite \
+      /etc/hosts.pkgnew /etc/resolv.conf.pkgnew
 
 RUN mkdir -p /daemonless/init.d \
     /run \
