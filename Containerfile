@@ -82,8 +82,6 @@ LABEL org.opencontainers.image.title="FreeBSD Base (rcd)" \
 
 # No rc(8): rcd would otherwise run every rc.d script without an rcvar at
 # each start (18 in a jail, some failing). Units live in rcd.d only.
-COPY root/ /
-
 COPY --from=rcd-builder /tmp/rcd/rcd /tmp/rcd/rcd-exec /tmp/rcd/rcctl /sbin/
 COPY --from=dsu-builder /tmp/dsu-*.pkg /tmp/
 RUN pkg delete -y FreeBSD-rc && \
@@ -94,6 +92,8 @@ RUN pkg delete -y FreeBSD-rc && \
     pkg clean -ay && \
     rm -rf /var/cache/pkg/* /var/db/pkg/repos/* /var/db/pkg/repo-*.sqlite \
       /etc/hosts.pkgnew /etc/resolv.conf.pkgnew
+
+COPY root/ /
 
 RUN mkdir -p /daemonless/init.d \
     /run \
